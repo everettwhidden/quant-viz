@@ -1,10 +1,9 @@
-import torch
 from torchvision import datasets, transforms
 import matplotlib.pyplot as plt
+from data import get_data
 
-train_data = datasets.MNIST(root="data", train=True, download=True, transform=transforms.ToTensor())
 
-
+train_data, test_data = get_data()
 fig, ax = plt.subplots(3,3)
 
 
@@ -19,6 +18,3 @@ plt.tight_layout()
 plt.show()
 
 
-test_data = datasets.MNIST(root="data", train=False, download=True, transform=transforms.ToTensor())
-print(len(train_data))
-print(len(test_data))
