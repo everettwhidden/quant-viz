@@ -22,13 +22,14 @@ class MLP(torch.nn.Module):
         return x
 
 
-image, label = train_data[0]
+if __name__ == "__main__":
+    image, label = train_data[0]
 
-model = MLP(784, 64, 10)
-out = model(image)
+    model = MLP(784, 64, 10)
+    out = model(image)
 
-print(out)
-print(out.shape)
-print(label)
+    print(out)
+    print(out.shape)
+    print(label)
 
-print(torch.argmax(out, dim = 1))
+    print(torch.argmax(out, dim = 1))
