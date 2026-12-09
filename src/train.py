@@ -15,16 +15,28 @@ if __name__ == "__main__":
     train_loader = DataLoader(train_data, batch_size=64, shuffle=True)
     test_loader = DataLoader(test_data, batch_size=64)
 
+    # input is the output of model(images) - the forward running on the batch
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 
 
-    
-    images, labels = next(iter(train_loader))
-    for i in range(20):
-        optimizer.zero_grad()
-        out = model(images)
-        loss = criterion(out, labels)
-        print(loss)
-        loss = loss.backward()
-        optimizer.step()
+    for epoch in range(5):
+        model.train()
+        
+        for i, (images, labels) in enumerate(train_loader):
+        
+            optimizer.zero_grad()
+            out = model(images)
+            loss = criterion(out, labels)
+            if i % 100 == 0:
+                print(i)
+                print(loss)
+            loss.backward()
+            optimizer.step()
+
+        model.eval()
+
+        accuracy = evaluate(model, test_loader)
+
+        print(f"Accruacy: {accuracy*100}%")
+        print(f"Epoch {epoch + 1}")
