@@ -40,3 +40,6 @@ if __name__ == "__main__":
 
         print(f"Accruacy: {accuracy*100}%")
         print(f"Epoch {epoch + 1}")
+        
+    
+    torch.save(model.state_dict(), "results/mlp.pt")

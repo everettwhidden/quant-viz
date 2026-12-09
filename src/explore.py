@@ -19,6 +19,8 @@ def overfit_one_batch():
         loss = loss.backward()
         optimizer.step()
 
+train_data, test_data = get_data()
+test_loader = DataLoader(test_data, batch_size=64, shuffle=True)
 
 
 if __name__ == "__main__":
@@ -30,18 +32,16 @@ if __name__ == "__main__":
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
     criterion = nn.CrossEntropyLoss()
 
-    class DataLoaderWrapper(DataLoader):
-        def __init__(self, dataset, batch_size=64, shuffle=True):
-            super().__init__(dataset, batch_size=batch_size, shuffle=shuffle)
 
-    
-    train_loader = DataLoaderWrapper(train_data, batch_size=64, shuffle=True)
+    # check 32 bit baseline 
+    def check_baseline():
+        model = MLP(784, 64, 10)
+        weights = torch.load("results/mlp.pt")
+        model.load_state_dict(weights)
+        model.eval()
+        accruacy = evaluate(model, test_loader)
+        return accruacy
 
+    print(check_baseline())
 
-    images, labels = next(iter(train_loader))
-    print(images.shape)
-    print(labels.shape)
-
-    accuracy = evaluate(model, train_loader)
-    print(accuracy)
 
