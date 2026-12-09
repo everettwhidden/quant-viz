@@ -18,8 +18,10 @@ if __name__ == "__main__":
     class DataLoaderWrapper(DataLoader):
         def __init__(self, dataset, batch_size=64, shuffle=True):
             super().__init__(dataset, batch_size=batch_size, shuffle=shuffle)
+
     
     loader = DataLoaderWrapper(test_data, batch_size=64, shuffle=True)
+    
 
     images, labels = next(iter(loader))
     print(images.shape)
