@@ -8,6 +8,12 @@ from torch import nn
 # call to randomize starting image 
 torch.manual_seed(0)
 
+
+train_data, test_data = get_data()
+test_loader = DataLoader(test_data, batch_size=64, shuffle=True)
+train_loader = DataLoader(train_data, batch_size=64, shuffle=True)
+
+
 # train same image, see if model even works
 def overfit_one_batch():
     images, labels = next(iter(train_loader))
@@ -18,9 +24,6 @@ def overfit_one_batch():
         print(loss)
         loss = loss.backward()
         optimizer.step()
-
-train_data, test_data = get_data()
-test_loader = DataLoader(test_data, batch_size=64, shuffle=True)
 
 
 if __name__ == "__main__":
