@@ -33,3 +33,21 @@
 **note !!!!**
 - Training loop: optimize, forward, loss, backward, step
 - loss.backward() computes gradients, step() updates weights
+
+
+## Dec 9
+- set up src/quantization.py, create quantize function, simulate quantization on weights 8, 6, 4, 3, 2
+
+**results**
+| bits  | test acc |
+|-------|----------|
+| 32    |   96.51  |
+| 8     |   96.52  |
+| 6     |   96.33  |
+| 4     |   95.73  |
+| 3     |   91.48  |
+| 2     |   6.39   | 
+
+- gradual decline, drop from 3 to 2
+- 8 bits perform better than 32, however it is only 1 more correct. Just randomness and noise.
+- this means that 8 bits performed the same as 32, good to know
