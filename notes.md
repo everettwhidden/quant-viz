@@ -49,5 +49,5 @@
 | 2     |   6.39   | 
 
 - gradual decline, drop from 3 to 2
-- 8 bits perform better than 32, however it is only 1 more correct. Just randomness and noise.
+- 8 bits perform better than 32, however it only got 1 more image correct (0.0001 * 10,000 = 1). Just randomness and noise.
 - this means that 8 bits performed the same as 32, good to know
