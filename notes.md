@@ -51,3 +51,15 @@
 - gradual decline, drop from 3 to 2
 - 8 bits perform better than 32, however it only got 1 more image correct (0.0001 * 10,000 = 1). Just randomness and noise.
 - this means that 8 bits performed the same as 32, good to know
+
+
+## Dec 10
+
+- wrote manual forward pass in manual_forward.py
+- compare my_forward(x, W1, b1, W2, b2) with model(x) on same inputs from mlp.pt and same image batch of 64
+
+**result**
+biggest diff was rounding (3e-6).
+
+**conclusion**
+Manual forward pass works the same as built-in.
