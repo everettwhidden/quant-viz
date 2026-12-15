@@ -63,3 +63,7 @@ biggest diff was rounding (3e-6).
 
 **conclusion**
 Manual forward pass works the same as built-in.
+
+## Dec 14
+- wrote model_size_bytes to count bytes for each bit. Calculation was consistent with expected, 4-bit = was roughly 25.7 KB. This fits under 32KB with less than 1% accuracy loss !!!
+- wrote my_forward_int, which takes quantized weights as integers (q) rather than 32 bit weights, and one scale (s) per layer. It does the maxtrix multiply with q, then multiplies the output by s.
