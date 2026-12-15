@@ -65,5 +65,6 @@ biggest diff was rounding (3e-6).
 Manual forward pass works the same as built-in.
 
 ## Dec 14
-- wrote model_size_bytes to count bytes for each bit. Calculation was consistent with expected, 4-bit = was roughly 25.7 KB. This fits under 32KB with less than 1% accuracy loss !!!
-- wrote my_forward_int, which takes quantized weights as integers (q) rather than 32 bit weights, and one scale (s) per layer. It does the maxtrix multiply with q, then multiplies the output by s.
+- changed quantize to return q(int8) and s instead of a w_hat. Accuracy sweep matches old fake-quantization results exactly.
+- wrote model_size_bytes to count bytes for each bit. Calculation was consistent with expected, 4-bit (packed) ≈ 25.7 KB. This fits under the Arduino's 32KB with less than 1% accuracy loss !!!
+- wrote my_forward_int, which takes quantized weights as integers (q) rather than 32 bit weights, and one scale (s) per layer. It does the matrix multiply with q, then multiplies the output by s. Verified against the rebuilt-weights forward pass: max diff ~1e-5, allclose True with atol=1e-4 (diff was rounding error).
