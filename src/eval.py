@@ -1,8 +1,9 @@
 import torch
 
-with torch.no_grad():
-    def evaluate(model, loader):
-        count = 0
+
+def evaluate(model, loader):
+    count = 0
+    with torch.no_grad():
         for images, labels in loader:
             out = model(images)
             preds = torch.argmax(out, dim=1)

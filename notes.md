@@ -11,7 +11,7 @@
 
 ## Dec 8
 **setup, 32-bit model baseline**
-- Model: MLP 784 -> 64 -> 10 (50690 params)
+- Model: MLP 784 -> 64 -> 10 (50890 params)
 - Data: MNIST, 60k train / 10k test
 - Loss: CrossEntropyLoss, Optimizer: Adam, lr: 0.001
 - Batch size 64, 5 epochs, seed 0
