@@ -68,3 +68,20 @@ Manual forward pass works the same as built-in.
 - changed quantize to return q(int8) and s instead of a w_hat. Accuracy sweep matches old fake-quantization results exactly.
 - wrote model_size_bytes to count bytes for each bit. Calculation was consistent with expected, 4-bit (packed) ≈ 25.7 KB. This fits under the Arduino's 32KB with less than 1% accuracy loss !!!
 - wrote my_forward_int, which takes quantized weights as integers (q) rather than 32 bit weights, and one scale (s) per layer. It does the matrix multiply with q, then multiplies the output by s. Verified against the rebuilt-weights forward pass: max diff ~1e-5, allclose True with atol=1e-4 (diff was rounding error).
+
+
+## Dec 15
+**Done**
+- quantize_model with default argument, layer_name=None
+- layer_sensitivity returns {name: {bits: (acc, bytes)}}
+- layer_size_bytes returns byte size per layer
+- model_size_bytes uses layer_size_bytes, sums all layers, returns model total
+
+**Results**
+- 3-bit: fc1-only 95.55, fc2-only 93.15, both 91.48. fc2 more sensitive at 3 bits
+- 2-bit: fc1-onl\y 8.85, fc2-only 33.04, fc1 collapses harder at 2 bits
+- weakest layer depends on bits
+
+**Notes !!!**
+- named_modules() gives tuple (name, module), so remb to unpack
+- count scale even w no bias
