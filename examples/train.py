@@ -4,7 +4,7 @@ from torch.utils.data import DataLoader
 
 from data import get_data
 from model import MLP
-from eval import evaluate
+from quantscope.eval import evaluate
 
 torch.manual_seed(0)
 

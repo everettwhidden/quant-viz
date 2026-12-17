@@ -2,3 +2,5 @@
 data/
 __pycache__/
 results/
+.DS_Store
+*.egg-info/

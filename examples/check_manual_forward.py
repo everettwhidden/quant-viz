@@ -1,34 +1,18 @@
+import copy
+
 import torch
 from torch.utils.data import DataLoader
 
-from model import MLP
 from data import get_data
-from quantize import quantize
-import copy
+from model import MLP
+from quantscope.quantize import quantize
+from quantscope.manual_forward import my_forward, my_forward_int
 
 model = MLP(784, 64, 10)
 weights = torch.load("results/mlp.pt")
 model.load_state_dict(weights)
 
 train_data, test_data = get_data()
-
-
-def my_forward(x, W1, b1, W2, b2 ):
-    x = x.flatten(1)
-    #print(x.shape)
-    h = x @ W1.T + b1
-    #print(h.shape)
-    h = h * (h > 0)
-    logits = h @ W2.T + b2
-    #print(logits.shape)
-    return logits
-
-def my_forward_int(x, q1, s1, b1, q2, s2, b2):
-    x = x.flatten(1)
-    h = s1 * (x @ q1.float().T) + b1
-    h = h * (h > 0)
-    logits = s2 * (h @ q2.float().T) + b2
-    return logits
 
 test_loader = DataLoader(test_data, batch_size=64)
 
@@ -60,4 +44,3 @@ if __name__ == "__main__":
 
         print(torch.allclose(int_out, out, atol=1e-4))
         print((int_out - out).abs().max())
-    

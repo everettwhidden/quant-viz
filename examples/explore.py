@@ -2,7 +2,7 @@ from data import get_data
 import torch
 from model import MLP
 from torch.utils.data import DataLoader
-from eval import evaluate
+from quantscope.eval import evaluate
 from torch import nn
 
 # call to randomize starting image 
