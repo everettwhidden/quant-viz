@@ -41,26 +41,28 @@ class AnalysisResult():
                 row += f"{acc*100:>8.2f}%"
             print(row)
 
-    def plot_accuracy(self):
-        bits = (8, 6, 4, 3, 2)
+    def plot_accuracy(self, path="results/accuracy_vs_bits.png"):
+        bits = sorted(self.sweep.keys(), reverse=True)
         full_acc = [self.sweep[b][0] * 100 for b in bits]
-        fc1_acc = [self.layers["fc1"][b][0] * 100 for b in bits]
-        fc2_acc = [self.layers["fc2"][b][0] * 100 for b in bits]
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
+
         for ax in (ax1, ax2):    
             ax.plot(bits, full_acc, marker="o", label="full model")
-            ax.plot(bits, fc1_acc, marker="o", label="fc1 only")
-            ax.plot(bits, fc2_acc, marker="o", label="fc2 only")
+            for name, results in self.layers.items():
+                y_list = [results[b][0] * 100 for b in bits]
+                ax.plot(bits, y_list, marker="o", label=f"{name} only") 
             ax.axhline(self.baseline * 100, linestyle="--", label="float32")
             ax.set_xlabel("bits")
             ax.set_ylabel("accuracy (%)")
+            ax.invert_xaxis()
+
         ax2.set_ylim(90, 100)
         ax1.set_title("full range")
         ax2.set_title("zoomed")
         ax1.legend()
         ax2.legend()
         fig.tight_layout()
-        fig.savefig("results/plot.png")
+        fig.savefig(path)
         plt.close(fig)
 
         
