@@ -15,3 +15,5 @@ r = analyze(model, test_loader, [8, 6, 4, 3, 2])
 print(r.baseline)   # ~0.9651
 print(r.sweep)      # 8-bit ≈ (0.9652, 51120), 4-bit ≈ (0.9573, 25712)
 print(r.layers)     # same as before
+
+r.summary()
