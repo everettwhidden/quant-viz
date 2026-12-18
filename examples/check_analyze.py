@@ -18,3 +18,4 @@ print(r.layers)     # same as before
 
 r.summary()
 r.plot_accuracy()
+r.plot_size()

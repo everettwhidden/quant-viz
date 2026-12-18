@@ -65,6 +65,23 @@ class AnalysisResult():
         fig.savefig(path)
         plt.close(fig)
 
+    def plot_size(self, path="results/size.png"):
+        bits = sorted(self.sweep.keys(), reverse=True)
+        sizes_kb = [self.sweep[b][1]/1000 for b in bits]
+
+        fig, ax = plt.subplots(figsize = (6, 4))
+        ax.plot(bits, sizes_kb, marker="o", label="full_model")
+        ax.axhline(self.baseline_bytes/1000, linestyle="--", label="float32")
+        ax.set_xlabel("bits")
+        ax.set_ylabel("size (KB)")
+        ax.set_title("bits vs bytes")
+        ax.legend()
+        fig.tight_layout()
+        fig.savefig(path)
+        plt.close(fig)
+
+
+
         
 
 def analyze(model, loader, bits):
