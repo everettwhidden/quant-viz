@@ -1,26 +1,28 @@
 import matplotlib.pyplot as plt
-
+import torch.nn as nn
 from .quantize import quantize_model, model_size_bytes, layer_sensitivity
 from .eval import evaluate
+from .energy import layer_macs, layer_bytes_moved
 
 class AnalysisResult():
-    def __init__(self, baseline, sweep, layers, baseline_bytes):
+    def __init__(self, baseline, sweep, layers, baseline_bytes, energy):
         self.baseline = baseline
         self.sweep = sweep
         self.layers = layers
         self.baseline_bytes = baseline_bytes
+        self.energy = energy
 
     def summary(self):
         bits_list = sorted(self.sweep.keys(), reverse=True)
 
-        print("quantscope analysis")
+        print("Quantscope analysis")
         base = f"baseline (float32): {self.baseline*100:.2f}%"
         base += f"   {self.baseline_bytes:,} B"
         print(base)
         print()
 
         # full model at each bit width
-        print("full model")
+        print("Full model")
         print(f"{'bits':>4} {'accuracy':>10} {'size':>10} {'smaller':>8}")
         for b in bits_list:
             acc, size = self.sweep[b]
@@ -31,7 +33,7 @@ class AnalysisResult():
         print()
 
         # one layer quantized at a time
-        print("per layer (only that layer quantized)")
+        print("Per layer (only that layer quantized)")
         header = f"{'layer':<8}" + "".join(f"{b:>9}" for b in bits_list)
         print(header)
         for name, results in self.layers.items():
@@ -39,6 +41,18 @@ class AnalysisResult():
             for b in bits_list:
                 acc, _ = results[b]
                 row += f"{acc*100:>8.2f}%"
+            print(row)
+
+                
+        bits_list = sorted(self.sweep.keys(), reverse=True)
+        print("\nEnergy inputs (per image, bytes moved per bit width)")
+        header = f"{'layer':<8}{'MACs':>10}" + "".join(f"{f'{b}-bit':>10}" for b in bits_list)
+        print(header)
+        for name, by_bits in self.energy.items():
+            macs = by_bits[bits_list[0]][0]  # same at every bit width
+            row = f"{name:<8}{macs:>10,}"
+            for b in bits_list:
+                row += f"{by_bits[b][1]:>10,}"
             print(row)
 
     def plot_accuracy(self, path="results/accuracy_vs_bits.png"):
@@ -87,12 +101,20 @@ class AnalysisResult():
 def analyze(model, loader, bits):
     baseline = evaluate(model, loader)
     sweep = {} # entire model gets quantized
+    energy = {}
     for bit in bits:
         q_model = quantize_model(model, bit)
         sweep[bit] = evaluate(q_model, loader), model_size_bytes(q_model, bit)          # acc, bytes
     layers = layer_sensitivity(model, loader, bits)
     baseline_bytes = sum(p.numel() for p in model.parameters()) * 4
-    return AnalysisResult(baseline, sweep, layers, baseline_bytes)
+    for name, layer in model.named_modules():
+        if isinstance(layer, nn.Linear):
+            energy[name] = {}
+            for bit in bits:
+                energy[name][bit] = (layer_macs(layer), layer_bytes_moved(layer, bit))
+            
+    return AnalysisResult(baseline, sweep, layers, baseline_bytes, energy)
+    
 
     
         
